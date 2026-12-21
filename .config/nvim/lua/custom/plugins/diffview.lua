@@ -9,6 +9,42 @@ return {
     local refresh_watchers = {}
     local refresh_pending = {}
 
+    local function attach_snapshot(buf)
+      local uri = vim.api.nvim_buf_get_name(buf)
+      if not uri:match '^diffview://.*%.cs$' then
+        return
+      end
+
+      -- Keep historical documents separate from the working solution.
+      vim.lsp.start({
+        name = 'roslyn-diffview',
+        cmd = vim.lsp.config.roslyn.cmd,
+        root_dir = vim.fn.getcwd(),
+        on_attach = function(client, snapshot)
+          vim.keymap.set('n', 'grd', function()
+            local win = vim.api.nvim_get_current_win()
+            local params = vim.lsp.util.make_position_params(win, client.offset_encoding)
+            client:request('textDocument/definition', params, function(err, result)
+              if vim.api.nvim_get_current_win() ~= win or vim.api.nvim_get_current_buf() ~= snapshot then
+                return
+              end
+              local location = result and result[1]
+              -- Roslyn lowercases the drive letter in Diffview URIs.
+              if not location or location.uri:lower() ~= params.textDocument.uri:lower() then
+                vim.notify(err and err.message or 'No definition in this snapshot', vim.log.levels.INFO)
+                return
+              end
+              local pos = location.range.start
+              local line = vim.api.nvim_buf_get_lines(snapshot, pos.line, pos.line + 1, false)[1]
+              vim.cmd "normal! m'"
+              vim.api.nvim_win_set_cursor(win, { pos.line + 1, vim.str_byteindex(line, client.offset_encoding, pos.character) })
+              vim.cmd 'normal! zv'
+            end, snapshot)
+          end, { buffer = snapshot, desc = 'Go to definition in this snapshot' })
+        end,
+      }, { bufnr = buf })
+    end
+
     local function refresh_file_history(view)
       view.panel:update_entries(function(_, status)
         if status >= JobStatus.ERROR then
@@ -32,6 +68,14 @@ return {
         },
       },
       hooks = {
+        diff_buf_read = attach_snapshot,
+        diff_buf_win_enter = function(_, win)
+          -- Keep corresponding diff lines at the same screen height.
+          vim.wo[win].wrap = false
+          vim.api.nvim_win_call(win, function()
+            vim.opt_local.fillchars:append { diff = ' ' }
+          end)
+        end,
         view_opened = function(view)
           if view.class:name() ~= 'FileHistoryView' then
             return
