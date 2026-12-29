@@ -93,6 +93,10 @@ vim.g.maplocalleader = ' '
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = true
 
+-- .NET support (roslyn, netcoredbg, neotest) is opt-in per machine:
+-- set the environment variable DOTFILES_DOTNET=1 to enable it
+vim.g.dotnet = vim.env.DOTFILES_DOTNET == '1'
+
 -- [[ Setting options ]]
 -- See `:help vim.o`
 -- NOTE: You can change these options as you wish!
@@ -707,7 +711,7 @@ require('lazy').setup({
           },
         },
         marksman = {},
-        roslyn = {},
+        roslyn = vim.g.dotnet and {} or nil,
         gh_actions_ls = {},
 
         astro = {},
@@ -736,7 +740,7 @@ require('lazy').setup({
       require('mason').setup {
         registries = {
           'github:mason-org/mason-registry',
-          'github:Crashdummyy/mason-registry',
+          vim.g.dotnet and 'github:Crashdummyy/mason-registry' or nil,
         },
       }
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }

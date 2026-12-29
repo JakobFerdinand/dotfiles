@@ -1,5 +1,20 @@
 # Readme
 
+## .NET support
+
+The .NET tooling (roslyn, netcoredbg, neotest) is disabled by default.
+Enable it per machine with the environment variable `DOTFILES_DOTNET=1`:
+
+```sh
+# fish
+set -Ux DOTFILES_DOTNET 1
+```
+
+```powershell
+# Windows
+[Environment]::SetEnvironmentVariable('DOTFILES_DOTNET', '1', 'User')
+```
+
 ## Installation
 
 ### Install External Dependencies

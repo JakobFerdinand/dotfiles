@@ -1,3 +1,7 @@
+if not vim.g.dotnet then
+  return {}
+end
+
 local function with_neotest(callback)
   return function(...)
     local ok, neotest = pcall(require, 'neotest')

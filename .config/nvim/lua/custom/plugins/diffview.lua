@@ -68,7 +68,7 @@ return {
         },
       },
       hooks = {
-        diff_buf_read = attach_snapshot,
+        diff_buf_read = vim.g.dotnet and attach_snapshot or nil,
         diff_buf_win_enter = function(_, win)
           -- Keep corresponding diff lines at the same screen height.
           vim.wo[win].wrap = false

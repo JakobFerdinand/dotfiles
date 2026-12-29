@@ -1,3 +1,7 @@
+if not vim.g.dotnet then
+  return {}
+end
+
 return {
   'seblyng/roslyn.nvim',
   ---@module 'roslyn.config'
