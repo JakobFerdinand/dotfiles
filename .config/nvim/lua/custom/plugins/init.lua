@@ -15,12 +15,18 @@ return {
     vim.g.tmux_navigator_no_mappings = 1
   end,
   config = function()
-    -- herdr stores the plugin checkout in a hash-suffixed directory under
-    -- plugins/github/, so resolve the editor script dynamically instead of
-    -- hardcoding a path that changes on every plugin reinstall.
-    local script = vim.split(vim.fn.glob '~/.config/herdr/plugins/github/vim-herdr-navigation-*/editor/nvim.lua', '\n')[1]
-    if script ~= '' then
-      dofile(script)
+    -- herdr stores the plugin checkout in a hash-suffixed directory, so resolve
+    -- the editor script dynamically instead of hardcoding a path that changes on
+    -- every plugin reinstall. The second pattern covers older herdr versions.
+    for _, pattern in ipairs {
+      '~/.config/herdr/plugins/github-installations/vim-herdr-navigation-*/*/checkout/editor/nvim.lua',
+      '~/.config/herdr/plugins/github/vim-herdr-navigation-*/editor/nvim.lua',
+    } do
+      local script = vim.fn.glob(pattern, false, true)[1]
+      if script then
+        dofile(script)
+        break
+      end
     end
   end,
 }
