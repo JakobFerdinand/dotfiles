@@ -1,0 +1,8 @@
+#!/bin/sh
+# Root-Helfer: nouveau-Taktstufe lesen oder setzen
+f=/sys/kernel/debug/dri/0/pstate
+case "$1" in
+    status) /usr/bin/cat "$f" ;;
+    07|0a|0e|0f) echo "$1" > "$f" ;;
+    *) echo "usage: gpu-pstate status|07|0a|0e|0f" >&2; exit 2 ;;
+esac

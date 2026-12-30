@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface><object class="GtkMenu" id="menu">
+<child><object class="GtkMenuItem" id="p07"><property name="label">07 – Sparen (838 MHz)</property></object></child>
+<child><object class="GtkMenuItem" id="p0a"><property name="label">0a – Mittel (1560 MHz)</property></object></child>
+<child><object class="GtkMenuItem" id="p0e"><property name="label">0e – Hoch (4000 MHz)</property></object></child>
+<child><object class="GtkMenuItem" id="p0f"><property name="label">0f – Maximum (5016 MHz)</property></object></child>
+</object></interface>
