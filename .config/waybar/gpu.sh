@@ -6,7 +6,7 @@ if [ "$1" = set ]; then
     pkill -RTMIN+8 -x waybar
     exit
 fi
-mem=$(sudo -n $h status 2>/dev/null | sed -n 's/^AC:.*memory \([0-9]*\) MHz.*/\1/p')
+mem=$(sudo -n $h status 2>/dev/null | sed -n 's/^\(AC\|DC\|--\):.*memory \([0-9]*\) MHz.*/\2/p')
 if [ -z "$mem" ]; then
     echo '{"text":"GPU ?","class":"unknown","tooltip":"Takt nicht lesbar"}'
     exit
